@@ -41,7 +41,7 @@ export async function logout() {
 
 export async function getMe() {
   try {
-    const response = await api.post("/auth/get-me");
+    const response = await api.get("/auth/get-me");
     return response.data;
   } catch (error) {
     console.error(error);
