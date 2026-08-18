@@ -1,7 +1,35 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "../style/home.scss";
+import { useInterview } from "../hooks/useInterview";
+import { useNavigate } from "react-router";
 
 const Home = () => {
+  const { loading, generateReport, reports, getReports } = useInterview();
+  const [jobDescription, setJobDescription] = useState("");
+  const [selfDescription, setSelfDescription] = useState("");
+  const resumeInputRef = useRef();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    getReports();
+  }, []);
+
+  const handleGenerateReport = async () => {
+    const resumeFile = resumeInputRef.current.files[0];
+    const data = await generateReport({
+      jobDescription,
+      selfDescription,
+      resumeFile,
+    });
+    navigate(`/interview/${data._id}`);
+  };
+
+  if(loading)
+    return (
+  <main className="loading-screen">
+    <h1>Loading your Interview Plan</h1>
+  </main>
+  )
   return (
     <main className="home">
       <div className="page-wrap">
@@ -26,8 +54,12 @@ const Home = () => {
             </div>
 
             <textarea
+              onChange={(e) => {
+                setJobDescription(e.target.value);
+              }}
               name="jobDescription"
               id="jobDescription"
+              value={jobDescription}
               placeholder="Paste the full job description here..."
             ></textarea>
           </div>
@@ -50,7 +82,14 @@ const Home = () => {
                 <span className="upload-icon">⇪</span>
                 <span>Click to upload or drag &amp; drop</span>
               </label>
-              <input hidden type="file" id="resume" name="resume" accept=".pdf" />
+              <input
+                ref={resumeInputRef}
+                hidden
+                type="file"
+                id="resume"
+                name="resume"
+                accept=".pdf"
+              />
             </div>
 
             <div className="profile-section self-box">
@@ -58,7 +97,11 @@ const Home = () => {
                 <span>Quick Self-Description</span>
               </div>
               <textarea
+                onChange={(e) => {
+                  setSelfDescription(e.target.value);
+                }}
                 name="selfDescription"
+                value={selfDescription}
                 id="selfDescription"
                 placeholder="Briefly describe your experience, strengths, and key achievements..."
               ></textarea>
@@ -70,11 +113,52 @@ const Home = () => {
               personalized plan.
             </div>
 
-            <button type="button" className="button primary-button generate-btn">
+            <button
+              onClick={() => {
+                handleGenerateReport();
+              }}
+              type="button"
+              className="button primary-button generate-btn"
+            >
               Generate My Interview Strategy
             </button>
           </div>
         </section>
+
+        {reports.length > 0 && (
+          <section className="recent-reports">
+            <div className="panel-header">
+              <div className="title-wrap">
+                <span className="header-icon">▣</span>
+                <h2>Recent Reports</h2>
+              </div>
+            </div>
+
+            <div className="report-list">
+              {reports.map((report) => (
+                <button
+                  key={report._id}
+                  type="button"
+                  className="recent-report-card"
+                  onClick={() => navigate(`/interview/${report._id}`)}
+                >
+                  <div className="report-card-top">
+                    <span className="report-type">Interview</span>
+                    <strong>{report.title || "Interview Report"}</strong>
+                  </div>
+
+                  <div className="report-card-bottom">
+                    <span>{report.matchScore ?? 0}% match</span>
+                    <small>
+                      {new Date(report.createdAt).toLocaleDateString()}
+                    </small>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
       </div>
     </main>
   );
