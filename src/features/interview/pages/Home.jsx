@@ -2,8 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import "../style/home.scss";
 import { useInterview } from "../hooks/useInterview";
 import { useNavigate } from "react-router";
+import { useAuth } from "../../auth/hooks/useAuth";
+
 
 const Home = () => {
+  const {handleLogout} = useAuth();
   const { loading, generateReport, reports, getReports } = useInterview();
   const [jobDescription, setJobDescription] = useState("");
   const [selfDescription, setSelfDescription] = useState("");
@@ -33,6 +36,17 @@ const Home = () => {
   return (
     <main className="home">
       <div className="page-wrap">
+        <div className="page-toolbar">
+          <div />
+          <button
+            type="button"
+            className="button primary-button logout-btn"
+            onClick={handleLogout}
+          >
+            Logout
+          </button>
+        </div>
+
         <header className="page-header">
           <h1>
             Create Your Custom <span>Interview Plan</span>

@@ -3,12 +3,6 @@ import "../style/interview.scss";
 import { useInterview } from "../hooks/useInterview";
 import { useParams } from "react-router";
 
-
-
-
-
-
-
 const navItems = [
   {
     id: "technical",
@@ -28,7 +22,7 @@ const Interview = () => {
   const { interviewId } = useParams();
   const [activeTab, setActiveTab] = useState("technical");
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const { report, getReportById, loading } = useInterview();
+  const { report, getReportById, getResumePdf, loading } = useInterview();
 
   useEffect(() => {
     if (interviewId) {
@@ -37,6 +31,7 @@ const Interview = () => {
   }, [interviewId]);
 
   const interviewReport = report ?? {
+    _id: null,
     technicalQuestions: [],
     behaviouralQuestions: [],
     preparationPlan: [],
@@ -59,10 +54,12 @@ const Interview = () => {
     return interviewReport.preparationPlan ?? [];
   }, [activeTab, interviewReport]);
 
+  const hasItems = selectedItems.length > 0;
+
   /*
    * Current selected item
    */
-  const currentItem = selectedItems[selectedIndex];
+  const currentItem = hasItems ? selectedItems[selectedIndex] : null;
 
   /*
    * Reset index when changing section
@@ -74,14 +71,20 @@ const Interview = () => {
   /*
    * Progress
    */
-  const progress = selectedItems.length
+  const progress = hasItems
     ? ((selectedIndex + 1) / selectedItems.length) * 100
     : 0;
+
+  const handleResumeDownload = async () => {
+    if (!interviewReport?._id) return;
+    await getResumePdf(interviewReport._id);
+  };
 
   /*
    * Previous
    */
   const handlePrevious = () => {
+    if (!hasItems) return;
     setSelectedIndex((prev) => Math.max(prev - 1, 0));
   };
 
@@ -89,9 +92,8 @@ const Interview = () => {
    * Next
    */
   const handleNext = () => {
-    setSelectedIndex((prev) =>
-      Math.min(prev + 1, selectedItems.length - 1)
-    );
+    if (!hasItems) return;
+    setSelectedIndex((prev) => Math.min(prev + 1, selectedItems.length - 1));
   };
 
   /*
@@ -114,9 +116,7 @@ const Interview = () => {
       return (
         <div className="main-content roadmap-content">
           <div className="content-box emphasis-box">
-            <div className="content-label">
-              Day {currentItem.day}
-            </div>
+            <div className="content-label">Day {currentItem.day}</div>
 
             <h3>{currentItem.focus}</h3>
           </div>
@@ -126,9 +126,7 @@ const Interview = () => {
 
             <ul>
               {currentItem.tasks.map((task, index) => (
-                <li key={`${task}-${index}`}>
-                  {task}
-                </li>
+                <li key={`${task}-${index}`}>{task}</li>
               ))}
             </ul>
           </div>
@@ -175,11 +173,9 @@ const Interview = () => {
   return (
     <main className="interview-page">
       <div className="report-shell">
-
         {/* ================= LEFT SIDEBAR ================= */}
 
         <aside className="report-sidebar left-panel">
-
           <div className="sidebar-title">
             <h3>Interview Report</h3>
           </div>
@@ -189,53 +185,54 @@ const Interview = () => {
               <button
                 type="button"
                 key={item.id}
-                className={`nav-item ${
-                  activeTab === item.id ? "active" : ""
-                }`}
+                className={`nav-item ${activeTab === item.id ? "active" : ""}`}
                 onClick={() => setActiveTab(item.id)}
               >
                 {item.label}
               </button>
             ))}
 
-            <button className="button primary-button">Download AI Generated Resume</button>
+            <button
+              type="button"
+              className="button primary-button resume-button"
+              onClick={handleResumeDownload}
+              disabled={!interviewReport?._id || loading}
+            >
+              Download AI Generated Resume
+            </button>
           </div>
-
         </aside>
 
         {/* ================= CENTER ================= */}
 
         <section className="report-main">
           <div className="content-card">
-
             {/* Header */}
 
             <div className="content-header">
-
               <div>
                 <p className="eyebrow">
                   {activeTab === "technical"
                     ? "Technical Questions"
                     : activeTab === "behavioral"
-                    ? "Behavioral Questions"
-                    : "Preparation Road Map"}
+                      ? "Behavioral Questions"
+                      : "Preparation Road Map"}
                 </p>
 
                 <h2>
                   {activeTab === "roadmap"
-                    ? currentItem?.focus
-                    : `Question ${selectedIndex + 1}`}
+                    ? currentItem?.focus ?? "Roadmap"
+                    : hasItems
+                      ? `Question ${selectedIndex + 1}`
+                      : "No items available"}
                 </h2>
               </div>
 
               <div className="meta">
                 <span>Match Score</span>
 
-                <strong>
-                  {interviewReport.matchScore}%
-                </strong>
+                <strong>{interviewReport.matchScore}%</strong>
               </div>
-
             </div>
 
             {/* Progress */}
@@ -251,12 +248,10 @@ const Interview = () => {
 
             <div className="progress-info">
               <span>
-                {selectedIndex + 1} / {selectedItems.length}
+                {hasItems ? `${selectedIndex + 1} / ${selectedItems.length}` : "0 / 0"}
               </span>
 
-              <span>
-                {Math.round(progress)}% completed
-              </span>
+              <span>{hasItems ? `${Math.round(progress)}% completed` : "0% completed"}</span>
             </div>
 
             {/* Content */}
@@ -266,11 +261,10 @@ const Interview = () => {
             {/* Navigation */}
 
             <div className="navigation-buttons">
-
               <button
                 type="button"
                 onClick={handlePrevious}
-                disabled={selectedIndex === 0}
+                disabled={!hasItems || selectedIndex === 0}
                 className="previous-btn"
               >
                 ← Previous
@@ -279,31 +273,23 @@ const Interview = () => {
               <button
                 type="button"
                 onClick={handleNext}
-                disabled={
-                  selectedIndex === selectedItems.length - 1
-                }
+                disabled={!hasItems || selectedIndex === selectedItems.length - 1}
                 className="next-btn"
               >
                 Next →
               </button>
-
             </div>
-
           </div>
         </section>
 
         {/* ================= RIGHT SIDEBAR ================= */}
 
         <aside className="report-sidebar right-panel">
-
           <div className="score-card">
-
             <div className="score-header">
               <span>Overall Match</span>
 
-              <strong>
-                {interviewReport.matchScore}%
-              </strong>
+              <strong>{interviewReport.matchScore}%</strong>
             </div>
 
             <div className="score-progress">
@@ -314,44 +300,30 @@ const Interview = () => {
                 }}
               />
             </div>
-
           </div>
 
           {/* ONLY SKILL GAPS */}
 
           <div className="skill-section">
-
-            <div className="skill-header">
-              Skill Gaps
-            </div>
+            <div className="skill-header">Skill Gaps</div>
 
             <div className="gap-list">
+              {interviewReport.skillGaps.map((item, index) => (
+                <span
+                  key={`${item.skill}-${index}`}
+                  className={`gap-pill ${item.severity}`}
+                >
+                  <span>{item.skill}</span>
 
-              {interviewReport.skillGaps.map(
-                (item, index) => (
-                  <span
-                    key={`${item.skill}-${index}`}
-                    className={`gap-pill ${item.severity}`}
-                  >
-                    <span>{item.skill}</span>
-
-                    <small>
-                      {item.severity}
-                    </small>
-                  </span>
-                )
-              )}
-
+                  <small>{item.severity}</small>
+                </span>
+              ))}
             </div>
-
           </div>
-
         </aside>
-
       </div>
     </main>
   );
 };
 
 export default Interview;
-
