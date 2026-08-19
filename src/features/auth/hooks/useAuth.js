@@ -9,7 +9,9 @@ export const useAuth = () => {
   const handleLogin = async ({ username, password }) => {
     setLoading(true);
     try {
-      const data = await login({ username, password });
+      await login({ username, password });
+      const data = await getMe();
+      setUser(data.user);
     } catch (error) {
       console.error(error);
     } finally {
@@ -42,18 +44,24 @@ export const useAuth = () => {
   };
 
   useEffect(() => {
-    async function getAndSetUser() {
-      try {
-        const data = await getMe();
-        setUser(data.user);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
+  async function getAndSetUser() {
+    try {
+      const data = await getMe();
+      setUser(data.user);
+    } catch (error) {
+      if (error.response?.status !== 401) {
+        console.error("Failed to get user:", error);
       }
+
+      setUser(null);
+    } finally {
+      setLoading(false);
     }
-    getAndSetUser();
-  }, []);
+  }
+
+  getAndSetUser();
+}, []);
+
 
   return {
     user,

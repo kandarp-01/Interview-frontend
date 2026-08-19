@@ -3,6 +3,7 @@
   min-height: 100vh;
 
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
 
@@ -13,6 +14,31 @@
     #090d16 0%,
     #0d1118 100%
   );
+
+  .page-toolbar {
+    width: min(1100px, 94vw);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+
+  .home-btn {
+    margin-left: auto;
+    padding: 0.7rem 1rem;
+    border-radius: 0.8rem;
+    background: rgba(255, 94, 168, 0.08);
+    border: 1px solid rgba(255, 94, 168, 0.18);
+    color: #ffd2e8;
+    font-size: 0.76rem;
+    font-weight: 700;
+    box-shadow: 0 8px 18px rgba(236, 19, 121, 0.08);
+
+    &:hover {
+      background: rgba(255, 94, 168, 0.12);
+      border-color: rgba(255, 94, 168, 0.25);
+    }
+  }
 
   .loading-screen {
     width: 100%;

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "../style/interview.scss";
 import { useInterview } from "../hooks/useInterview";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
 const navItems = [
   {
@@ -20,6 +20,7 @@ const navItems = [
 
 const Interview = () => {
   const { interviewId } = useParams();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("technical");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const { report, getReportById, getResumePdf, loading } = useInterview();
@@ -172,6 +173,17 @@ const Interview = () => {
 
   return (
     <main className="interview-page">
+      <div className="page-toolbar">
+        <div />
+        <button
+          type="button"
+          className="button primary-button home-btn"
+          onClick={() => navigate("/")}
+        >
+          Home
+        </button>
+      </div>
+
       <div className="report-shell">
         {/* ================= LEFT SIDEBAR ================= */}
 
